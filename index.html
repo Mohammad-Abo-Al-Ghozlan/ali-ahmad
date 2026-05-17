@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PyAcademy — Learn Python Interactively</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  /* ─── TOKENS ────────────────────────────────────────────────── */
+  :root {
+    --bg:        #080c14;
+    --surface:   #0d1525;
+    --card:      rgba(13,21,37,0.72);
+    --border:    rgba(100,210,255,0.12);
+    --border-h:  rgba(100,210,255,0.38);
+    --py-blue:   #4ec9f0;
+    --py-yellow: #f7c948;
+    --py-green:  #3be8a0;
+    --py-red:    #ff5f7e;
+    --py-purple: #b77dff;
+    --txt:       #dce8f5;
+    --txt-dim:   #6a849e;
+    --mono:      'JetBrains Mono', monospace;
+    --sans:      'Syne', sans-serif;
+    --radius:    18px;
+    --glow-b:    0 0 30px rgba(78,201,240,0.18);
+    --glow-g:    0 0 30px rgba(59,232,160,0.25);
+    --glow-y:    0 0 30px rgba(247,201,72,0.22);
+    --glow-r:    0 0 30px rgba(255,95,126,0.25);
+  }
+
+  /* ─── RESET ─────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--txt);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── BACKGROUND MESH ───────────────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 0%,  rgba(78,201,240,0.08)  0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 100%, rgba(183,125,255,0.07) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 40% at 50% 50%,  rgba(59,232,160,0.04)  0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* ─── ANIMATED GRID LINES ───────────────────────────────────── */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(78,201,240,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(78,201,240,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    animation: gridDrift 20s linear infinite;
+  }
+  @keyframes gridDrift {
+    0%   { background-position: 0 0; }
+    100% { background-position: 60px 60px; }
+  }
+
+  /* ─── LAYOUT ─────────────────────────────────────────────────── */
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ─── HERO ───────────────────────────────────────────────────── */
+  .hero {
+    text-align: center;
+    padding: 72px 0 48px;
+    animation: fadeDown 0.8s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .py-logo {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--py-blue), var(--py-yellow));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    font-size: 15px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .py-logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--py-blue) 0%, var(--py-yellow) 100%);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    -webkit-text-fill-color: initial;
+    box-shadow: 0 0 20px rgba(78,201,240,0.4), 0 0 40px rgba(247,201,72,0.2);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 20px rgba(78,201,240,0.4), 0 0 40px rgba(247,201,72,0.2); }
+    50%      { box-shadow: 0 0 35px rgba(78,201,240,0.7), 0 0 60px rgba(247,201,72,0.4); }
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .hero h1 span {
+    background: linear-gradient(90deg, var(--py-blue), var(--py-green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    color: var(--txt-dim);
+    font-size: 1.05rem;
+    max-width: 520px; margin: 0 auto 36px;
+    line-height: 1.6;
+    font-family: var(--mono);
+    font-weight: 300;
+  }
+
+  /* ─── PROGRESS BAR ───────────────────────────────────────────── */
+  .progress-container {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+    position: relative;
+    max-width: 460px; margin: 0 auto;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--py-blue), var(--py-green));
+    border-radius: 999px;
+    width: 0%;
+    transition: width 0.6s cubic-bezier(0.22,1,0.36,1);
+    box-shadow: 0 0 12px rgba(59,232,160,0.5);
+  }
+  .progress-label {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--txt-dim);
+    margin-top: 10px;
+    letter-spacing: 1px;
+  }
+
+  /* ─── SCORE BADGE ────────────────────────────────────────────── */
+  .score-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(78,201,240,0.08);
+    border: 1px solid rgba(78,201,240,0.2);
+    border-radius: 999px;
+    padding: 6px 18px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--py-blue);
+    margin-top: 16px;
+    transition: all 0.3s;
+  }
+  .score-badge.bump { animation: scoreBump 0.4s cubic-bezier(0.36,0.07,0.19,0.97); }
+  @keyframes scoreBump {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.2); }
+    60%  { transform: scale(0.95); }
+    100% { transform: scale(1); }
+  }
+  .score-num { font-size: 1.1rem; font-weight: 700; color: var(--py-yellow); }
+
+  /* ─── SECTION LABEL ──────────────────────────────────────────── */
+  .section-label {
+    display: flex; align-items: center; gap: 12px;
+    margin: 52px 0 18px;
+    animation: fadeUp 0.6s both;
+  }
+  .section-label .tag {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, var(--py-blue), var(--py-purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    border: 1px solid rgba(78,201,240,0.2);
+    padding: 4px 10px; border-radius: 4px;
+  }
+  .section-label h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--txt);
+  }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+
+  /* ─── CARD ───────────────────────────────────────────────────── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+    animation: fadeUp 0.7s both;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(78,201,240,0.4), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .card:hover { border-color: var(--border-h); transform: translateY(-3px); }
+  .card:hover::before { opacity: 1; }
+  .card:hover { box-shadow: var(--glow-b); }
+
+  .card.solved { border-color: rgba(59,232,160,0.3); box-shadow: var(--glow-g); }
+  .card.solved::before { opacity: 1; background: linear-gradient(90deg, transparent, rgba(59,232,160,0.4), transparent); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* card accent corner */
+  .card-accent {
+    position: absolute; top: 0; right: 0;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle at top right, rgba(78,201,240,0.1), transparent 70%);
+    pointer-events: none;
+  }
+
+  .card-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+  .card-num {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    color: var(--txt-dim);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 9px;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+  .card-title { font-size: 1.18rem; font-weight: 700; line-height: 1.35; }
+
+  /* ─── QUESTION TEXT ──────────────────────────────────────────── */
+  .question {
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    color: var(--txt-dim);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    background: rgba(0,0,0,0.2);
+    border-left: 2px solid var(--py-blue);
+    border-radius: 4px;
+  }
+
+  /* ─── CODE BOX ───────────────────────────────────────────────── */
+  .code-box {
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(100,210,255,0.1);
+    border-radius: 10px;
+    padding: 18px;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    position: relative;
+    overflow-x: auto;
+  }
+  .code-box .lang-tag {
+    position: absolute; top: 8px; right: 12px;
+    font-size: 0.65rem; letter-spacing: 1px;
+    color: var(--txt-dim); text-transform: uppercase;
+  }
+  .kw  { color: var(--py-purple); }
+  .fn  { color: var(--py-blue); }
+  .st  { color: var(--py-yellow); }
+  .cm  { color: var(--txt-dim); font-style: italic; }
+  .nu  { color: var(--py-green); }
+  .err { color: var(--py-red); text-decoration: underline wavy var(--py-red); }
+
+  /* ─── TEXTAREA ───────────────────────────────────────────────── */
+  .answer-area {
+    width: 100%;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    color: var(--txt);
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    line-height: 1.7;
+    resize: vertical;
+    min-height: 110px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    outline: none;
+  }
+  .answer-area:focus { border-color: rgba(78,201,240,0.5); box-shadow: 0 0 0 3px rgba(78,201,240,0.08); }
+  .answer-area::placeholder { color: var(--txt-dim); }
+  .area-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--txt-dim);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  /* ─── BUTTON ─────────────────────────────────────────────────── */
+  .check-btn {
+    margin-top: 16px;
+    padding: 12px 28px;
+    background: linear-gradient(135deg, rgba(78,201,240,0.15), rgba(59,232,160,0.1));
+    border: 1px solid rgba(78,201,240,0.35);
+    border-radius: 10px;
+    color: var(--py-blue);
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s;
+  }
+  .check-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(78,201,240,0.2), rgba(59,232,160,0.15));
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .check-btn:hover { border-color: var(--py-blue); color: #fff; transform: translateY(-1px); box-shadow: var(--glow-b); }
+  .check-btn:hover::before { opacity: 1; }
+  .check-btn:active { transform: translateY(0); }
+  .check-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ─── FEEDBACK ───────────────────────────────────────────────── */
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    display: none;
+    animation: feedIn 0.35s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  @keyframes feedIn { from { opacity: 0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+
+  .feedback.correct {
+    display: block;
+    background: rgba(59,232,160,0.08);
+    border: 1px solid rgba(59,232,160,0.3);
+    color: var(--py-green);
+  }
+  .feedback.wrong {
+    display: block;
+    background: rgba(255,95,126,0.07);
+    border: 1px solid rgba(255,95,126,0.25);
+    color: var(--py-red);
+  }
+  .feedback-icon { font-size: 1.1rem; margin-right: 8px; }
+
+  /* ─── HINT ───────────────────────────────────────────────────── */
+  .hint-toggle {
+    background: none; border: none; cursor: pointer;
+    font-family: var(--mono); font-size: 0.75rem; color: var(--txt-dim);
+    margin-top: 10px; padding: 0; text-decoration: underline dotted;
+    transition: color 0.2s;
+  }
+  .hint-toggle:hover { color: var(--py-yellow); }
+  .hint-box {
+    display: none;
+    margin-top: 10px;
+    padding: 12px 16px;
+    background: rgba(247,201,72,0.06);
+    border: 1px solid rgba(247,201,72,0.2);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--py-yellow);
+    line-height: 1.6;
+  }
+  .hint-box.open { display: block; animation: feedIn 0.3s both; }
+
+  /* ─── CONFETTI BURST ─────────────────────────────────────────── */
+  .confetti-root { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+  .confetti-piece {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    opacity: 0;
+    animation: confettiFall 1.2s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0%   { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+    100% { opacity: 0; transform: translateY(400px) rotate(720deg) scale(0.5); }
+  }
+
+  /* ─── FOOTER ─────────────────────────────────────────────────── */
+  .footer {
+    text-align: center;
+    margin-top: 64px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--txt-dim);
+    letter-spacing: 1px;
+  }
+  .footer span { color: var(--py-blue); }
+
+  /* ─── COMPLETION BANNER ──────────────────────────────────────── */
+  .completion-banner {
+    display: none;
+    margin-top: 48px;
+    padding: 36px;
+    background: linear-gradient(135deg, rgba(59,232,160,0.08), rgba(78,201,240,0.06));
+    border: 1px solid rgba(59,232,160,0.3);
+    border-radius: var(--radius);
+    text-align: center;
+    animation: fadeUp 0.6s both;
+    box-shadow: var(--glow-g);
+  }
+  .completion-banner h3 { font-size: 1.6rem; margin-bottom: 8px; color: var(--py-green); }
+  .completion-banner p  { font-family: var(--mono); font-size: 0.85rem; color: var(--txt-dim); }
+
+  /* ─── RESPONSIVE ─────────────────────────────────────────────── */
+  @media (max-width: 600px) {
+    .card { padding: 22px 18px; }
+    .hero { padding: 48px 0 32px; }
+    .section-label { margin: 36px 0 14px; }
+  }
+
+  /* ─── STAGGER DELAYS ─────────────────────────────────────────── */
+  .card:nth-of-type(1) { animation-delay: 0.1s; }
+  .card:nth-of-type(2) { animation-delay: 0.2s; }
+  .card:nth-of-type(3) { animation-delay: 0.3s; }
+  .card:nth-of-type(4) { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<div class="confetti-root" id="confettiRoot"></div>
+
+<div class="wrapper">
+
+  <!-- ── HERO ──────────────────────────────────────────────────── -->
+  <header class="hero">
+    <div class="py-logo">
+      <div class="py-logo-icon">🐍</div>
+      PyAcademy
+    </div>
+    <h1>Learn Python.<br /><span>Build Real Skills.</span></h1>
+    <p>// Four interactive challenges — for loops, while loops,<br />type casting, and conditionals.</p>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">0 / 4 completed</div>
+
+    <div class="score-badge" id="scoreBadge">
+      Score&nbsp;<span class="score-num" id="scoreNum">0</span>&nbsp;pts
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- SECTION 1 — FOR LOOP                                       -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div class="section-label">
+    <span class="tag">01</span>
+    <h2>For Loop</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card" id="card1">
+    <div class="card-accent"></div>
+    <div class="card-header">
+      <span class="card-num">CHALLENGE 01</span>
+      <h3 class="card-title">Print numbers from 1 to 10 using a for loop</h3>
+    </div>
+
+    <div class="question">
+      Write a Python <code>for</code> loop that prints every integer from <strong>1 to 10</strong>, one per line.<br />
+      Use <code>range()</code> with the correct arguments.
+    </div>
+
+    <span class="area-label">✦ Your answer</span>
+    <textarea class="answer-area" id="ans1" rows="5"
+      placeholder="for i in range(...):\n    print(...)"></textarea>
+
+    <div>
+      <button class="check-btn" onclick="check1()">⚡ Check Answer</button>
+      <button class="hint-toggle" onclick="toggleHint(1)">show hint</button>
+    </div>
+
+    <div class="hint-box" id="hint1">
+      💡 <code>range(1, 11)</code> generates numbers from 1 up to — but not including — 11.
+    </div>
+
+    <div class="feedback" id="fb1"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- SECTION 2 — WHILE LOOP                                     -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div class="section-label">
+    <span class="tag">02</span>
+    <h2>While Loop</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card" id="card2">
+    <div class="card-accent"></div>
+    <div class="card-header">
+      <span class="card-num">CHALLENGE 02</span>
+      <h3 class="card-title">Count down from 5 to 1 using a while loop</h3>
+    </div>
+
+    <div class="question">
+      Write a <code>while</code> loop that starts at <strong>5</strong> and prints each number
+      down to <strong>1</strong>, inclusive. Decrement the counter inside the loop.
+    </div>
+
+    <span class="area-label">✦ Your answer</span>
+    <textarea class="answer-area" id="ans2" rows="5"
+      placeholder="count = 5&#10;while count ..."></textarea>
+
+    <div>
+      <button class="check-btn" onclick="check2()">⚡ Check Answer</button>
+      <button class="hint-toggle" onclick="toggleHint(2)">show hint</button>
+    </div>
+
+    <div class="hint-box" id="hint2">
+      💡 The condition should keep looping while <code>count >= 1</code>. Inside the loop, <code>count -= 1</code> moves it forward.
+    </div>
+
+    <div class="feedback" id="fb2"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- SECTION 3 — int() CASTING                                  -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div class="section-label">
+    <span class="tag">03</span>
+    <h2>Type Casting — int()</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card" id="card3">
+    <div class="card-accent"></div>
+    <div class="card-header">
+      <span class="card-num">CHALLENGE 03</span>
+      <h3 class="card-title">Fix the broken code so arithmetic works correctly</h3>
+    </div>
+
+    <div class="question">
+      The code below tries to double a number entered by the user,<br />
+      but it <strong>concatenates</strong> instead of adding. Fix the bug on line 2.
+    </div>
+
+    <div class="code-box">
+      <span class="lang-tag">Python</span>
+      <span class="kw">user_input</span> = <span class="fn">input</span>(<span class="st">"Enter a number: "</span>)<br />
+      result = <span class="err">user_input</span> + <span class="err">user_input</span>&nbsp;&nbsp;<span class="cm"># BUG: string + string</span><br />
+      <span class="fn">print</span>(result)
+    </div>
+
+    <div class="question" style="border-left-color: var(--py-red); color: var(--txt-dim);">
+      Rewrite <strong>only line 2</strong> so that <code>result</code> equals the numeric value of <code>user_input</code> doubled (added to itself). Use <code>int()</code>.
+    </div>
+
+    <span class="area-label">✦ Fixed line 2 only</span>
+    <textarea class="answer-area" id="ans3" rows="3"
+      placeholder="result = ..."></textarea>
+
+    <div>
+      <button class="check-btn" onclick="check3()">⚡ Check Answer</button>
+      <button class="hint-toggle" onclick="toggleHint(3)">show hint</button>
+    </div>
+
+    <div class="hint-box" id="hint3">
+      💡 Wrap <code>user_input</code> with <code>int()</code> before adding: <code>int(user_input) + int(user_input)</code>.
+    </div>
+
+    <div class="feedback" id="fb3"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- SECTION 4 — IF / ELIF / ELSE                               -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div class="section-label">
+    <span class="tag">04</span>
+    <h2>Conditionals — if / elif / else</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card" id="card4">
+    <div class="card-accent"></div>
+    <div class="card-header">
+      <span class="card-num">CHALLENGE 04</span>
+      <h3 class="card-title">Grade classifier using if / elif / else</h3>
+    </div>
+
+    <div class="question">
+      Given a variable <code>grade</code>, write a conditional block that prints:<br />
+      &nbsp;&nbsp;• <strong>"Excellent"</strong> — if grade ≥ 90<br />
+      &nbsp;&nbsp;• <strong>"Good"</strong> — if grade ≥ 70 (but &lt; 90)<br />
+      &nbsp;&nbsp;• <strong>"Fail"</strong> — otherwise<br /><br />
+      Assume <code>grade = 85</code> is already declared.
+    </div>
+
+    <span class="area-label">✦ Your answer</span>
+    <textarea class="answer-area" id="ans4" rows="7"
+      placeholder="if grade >= ...&#10;    print(...)&#10;elif grade >= ...&#10;    print(...)&#10;else:&#10;    print(...)"></textarea>
+
+    <div>
+      <button class="check-btn" onclick="check4()">⚡ Check Answer</button>
+      <button class="hint-toggle" onclick="toggleHint(4)">show hint</button>
+    </div>
+
+    <div class="hint-box" id="hint4">
+      💡 Start with the highest threshold first — Python evaluates <code>if/elif</code> top-down and stops at the first true branch.
+    </div>
+
+    <div class="feedback" id="fb4"></div>
+  </div>
+
+  <!-- ── COMPLETION BANNER ──────────────────────────────────── -->
+  <div class="completion-banner" id="completionBanner">
+    <div style="font-size:2.8rem; margin-bottom: 12px;">🎉</div>
+    <h3>All Challenges Completed!</h3>
+    <p>You've mastered for loops, while loops, type casting, and conditionals.<br />
+    You're ready for the next level. 🐍</p>
+  </div>
+
+  <!-- ── FOOTER ─────────────────────────────────────────────── -->
+  <footer class="footer">
+    <span>PyAcademy</span> &nbsp;·&nbsp; Built for beginners, designed for excellence
+  </footer>
+
+</div><!-- /wrapper -->
+
+<script>
+/* ─── STATE ─────────────────────────────────────────────────── */
+const state = { solved: [false, false, false, false], score: 0 };
+
+/* ─── HELPERS ────────────────────────────────────────────────── */
+const normalize = s => s.toLowerCase().replace(/\s+/g, ' ').trim();
+
+function showFeedback(id, correct, msg) {
+  const el = document.getElementById('fb' + id);
+  el.className = 'feedback ' + (correct ? 'correct' : 'wrong');
+  el.innerHTML = `<span class="feedback-icon">${correct ? '✓' : '✗'}</span>${msg}`;
+}
+
+function markSolved(idx) {
+  if (state.solved[idx]) return;
+  state.solved[idx] = true;
+  state.score += 25;
+  document.getElementById('card' + (idx + 1)).classList.add('solved');
+  updateProgress();
+  updateScore();
+  confettiBurst();
+  if (state.solved.every(Boolean)) {
+    document.getElementById('completionBanner').style.display = 'block';
+    document.getElementById('completionBanner').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function updateProgress() {
+  const done = state.solved.filter(Boolean).length;
+  const pct = (done / 4) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${done} / 4 completed`;
+}
+
+function updateScore() {
+  document.getElementById('scoreNum').textContent = state.score;
+  const badge = document.getElementById('scoreBadge');
+  badge.classList.remove('bump');
+  void badge.offsetWidth;
+  badge.classList.add('bump');
+}
+
+function toggleHint(n) {
+  const h = document.getElementById('hint' + n);
+  h.classList.toggle('open');
+}
+
+/* ─── CONFETTI ───────────────────────────────────────────────── */
+function confettiBurst() {
+  const root = document.getElementById('confettiRoot');
+  const colors = ['#4ec9f0','#f7c948','#3be8a0','#ff5f7e','#b77dff'];
+  for (let i = 0; i < 55; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left: ${Math.random() * 100}%;
+      top: ${10 + Math.random() * 30}%;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      width: ${6 + Math.random() * 8}px;
+      height: ${6 + Math.random() * 8}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-delay: ${Math.random() * 0.4}s;
+      animation-duration: ${0.9 + Math.random() * 0.6}s;
+    `;
+    root.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+}
+
+/* ─── ANSWER VALIDATORS ──────────────────────────────────────── */
+
+/* Q1 — for loop 1 to 10 */
+function check1() {
+  if (state.solved[0]) return;
+  const raw = document.getElementById('ans1').value;
+  const n   = normalize(raw);
+
+  const hasFor    = n.includes('for');
+  const hasRange  = n.includes('range(');
+  const hasPrint  = n.includes('print(');
+  // range must contain 1 and 11 (or equivalent)
+  const goodRange = /range\s*\(\s*1\s*,\s*11\s*\)/.test(n);
+
+  if (hasFor && hasRange && hasPrint && goodRange) {
+    showFeedback(1, true, 'Perfect! <code>for i in range(1, 11): print(i)</code> iterates 1 through 10 inclusive.');
+    markSolved(0);
+    document.getElementById('ans1').disabled = true;
+  } else if (!hasFor) {
+    showFeedback(1, false, 'Missing <code>for</code> keyword. Start with <code>for i in range(...):</code>');
+  } else if (!goodRange) {
+    showFeedback(1, false, 'Check your <code>range()</code>. To include 10, use <code>range(1, 11)</code>.');
+  } else {
+    showFeedback(1, false, 'Close! Make sure you\'re printing the loop variable inside the loop.');
+  }
+}
+
+/* Q2 — while loop count down 5→1 */
+function check2() {
+  if (state.solved[1]) return;
+  const raw = document.getElementById('ans2').value;
+  const n   = normalize(raw);
+
+  const hasWhile   = n.includes('while');
+  const hasCount5  = /count\s*=\s*5/.test(n);
+  const hasPrint   = n.includes('print(');
+  const hasDec     = /count\s*-=\s*1|count\s*=\s*count\s*-\s*1/.test(n);
+  const goodCond   = /while\s+count\s*(>=\s*1|>\s*0)/.test(n);
+
+  if (hasWhile && hasCount5 && hasPrint && hasDec && goodCond) {
+    showFeedback(2, true, 'Correct! Your while loop counts down from 5 to 1 and stops properly.');
+    markSolved(1);
+    document.getElementById('ans2').disabled = true;
+  } else if (!hasWhile) {
+    showFeedback(2, false, 'Missing <code>while</code> keyword.');
+  } else if (!hasCount5) {
+    showFeedback(2, false, 'Initialize your counter: <code>count = 5</code> before the loop.');
+  } else if (!goodCond) {
+    showFeedback(2, false, 'Loop condition should be <code>while count >= 1:</code> or <code>while count > 0:</code>');
+  } else if (!hasDec) {
+    showFeedback(2, false, 'Decrement the counter inside the loop: <code>count -= 1</code>');
+  } else {
+    showFeedback(2, false, 'Almost! Make sure you\'re printing <code>count</code> inside the loop.');
+  }
+}
+
+/* Q3 — int() cast fix */
+function check3() {
+  if (state.solved[2]) return;
+  const raw = document.getElementById('ans3').value;
+  const n   = normalize(raw);
+
+  // Accept: result = int(user_input) + int(user_input)  OR  result = int(user_input) * 2
+  const fixedAdd  = /result\s*=\s*int\s*\(\s*user_input\s*\)\s*\+\s*int\s*\(\s*user_input\s*\)/.test(n);
+  const fixedMul  = /result\s*=\s*int\s*\(\s*user_input\s*\)\s*\*\s*2/.test(n);
+  const fixedMul2 = /result\s*=\s*2\s*\*\s*int\s*\(\s*user_input\s*\)/.test(n);
+  const usesInt   = n.includes('int(');
+
+  if (fixedAdd || fixedMul || fixedMul2) {
+    showFeedback(3, true, 'Fixed! Wrapping with <code>int()</code> converts the string to a number before arithmetic.');
+    markSolved(2);
+    document.getElementById('ans3').disabled = true;
+  } else if (!usesInt) {
+    showFeedback(3, false, 'You need to use <code>int()</code> to convert <code>user_input</code> to a number first.');
+  } else {
+    showFeedback(3, false, 'You\'re using <code>int()</code> but the expression isn\'t quite right. Try: <code>result = int(user_input) + int(user_input)</code>');
+  }
+}
+
+/* Q4 — if/elif/else grade check */
+function check4() {
+  if (state.solved[3]) return;
+  const raw = document.getElementById('ans4').value;
+  const n   = normalize(raw);
+
+  const hasIf    = n.includes('if ');
+  const hasElif  = n.includes('elif ');
+  const hasElse  = n.includes('else');
+  const has90    = />=\s*90/.test(n);
+  const has70    = />=\s*70/.test(n);
+  const hasExc   = n.includes('"excellent"') || n.includes("'excellent'");
+  const hasGood  = n.includes('"good"') || n.includes("'good'");
+  const hasFail  = n.includes('"fail"') || n.includes("'fail'");
+
+  if (hasIf && hasElif && hasElse && has90 && has70 && hasExc && hasGood && hasFail) {
+    showFeedback(4, true, 'Perfect! Your grade classifier handles all three cases correctly using if / elif / else.');
+    markSolved(3);
+    document.getElementById('ans4').disabled = true;
+  } else if (!hasIf)  {
+    showFeedback(4, false, 'Start with an <code>if</code> statement for the highest grade threshold.');
+  } else if (!has90)  {
+    showFeedback(4, false, 'First branch should check <code>grade >= 90</code>.');
+  } else if (!hasElif) {
+    showFeedback(4, false, 'You need an <code>elif</code> branch for the second condition.');
+  } else if (!has70)  {
+    showFeedback(4, false, 'Second branch should check <code>grade >= 70</code>.');
+  } else if (!hasElse) {
+    showFeedback(4, false, 'Don\'t forget the <code>else</code> block for the "Fail" case.');
+  } else {
+    showFeedback(4, false, 'Check your print strings — use exactly "Excellent", "Good", and "Fail".');
+  }
+}
+
+/* ─── ENTER KEY SUPPORT ──────────────────────────────────────── */
+// Shift+Enter = newline, Enter alone = check (for single-line answers)
+// We leave default textarea behaviour — user can click button or tab to it.
+
+/* ─── INITIAL STATE ──────────────────────────────────────────── */
+updateProgress();
+</script>
+</body>
+</html>
